@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>香港媽媽｜今日收銀</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fffdf8;
+      --green: #184a2c;
+      --green-dark: #10361f;
+      --red: #a9241b;
+      --border: #d9ceb8;
+      --text: #1f1f1f;
+      --muted: #6b6456;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .app {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* 頂部：今日總金額 */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--green);
+      color: #fff;
+      padding: 14px 16px 12px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-label {
+      font-size: 13px;
+      letter-spacing: 1px;
+      opacity: 0.88;
+      margin-bottom: 2px;
+    }
+
+    .header-total {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 中間：8 行菜式 */
+    .menu-list {
+      flex: 1;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      justify-content: space-between;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      flex: 1;
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .item-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--red);
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-step {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #efe7d6;
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-step.plus {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .qty-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* 底部：確認按鈕 */
+    .footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-confirm {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 12px;
+      background: var(--green);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(24, 74, 44, 0.25);
+    }
+
+    .btn-confirm:active {
+      background: var(--green-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-label">今日總金額</div>
+      <div class="header-total">NT$ 0</div>
+    </header>
+
+    <main class="menu-list">
+      <div class="menu-row">
+        <div class="item-info">
+          <span class="item-name">A 一人食（咖哩）</span>
+          <span class="item-price">$190</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-step minus" aria-label="減少">−</button>
+          <div class="qty-box">0</div>
+          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        </div>
+      </div>
+
+      <div class="menu-row">
+        <div class="item-info">
+          <span class="item-name">A 一人食（上湯不辣）</span>
+          <span class="item-price">$190</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-step minus" aria-label="減少">−</button>
+          <div class="qty-box">0</div>
+          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        </div>
+      </div>
+
+      <div class="menu-row">
+        <div class="item-info">
+          <span class="item-name">B 二人享</span>
+          <span class="item-price">$290</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-step minus" aria-label="減少">−</button>
+          <div class="qty-box">0</div>
+          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        </div>
+      </div>
+
+      <div class="menu-row">
+        <div class="item-info">
+          <span class="item-name">手工魚蓉燒賣</span>
+          <span class="item-price">$80</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-step minus" aria-label="減少">−</button>
+          <div class="qty-box">0</div>
+          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        </div>
+      </div>
+
+      <div class="menu-row">
+        <div class="item-info">
+          <span class="item-name">紅豆砵仔糕</span>
+          <span class="item-price">$50</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-step minus" aria-label="減少">−</button>
+          <div class="qty-box">0</div>
+          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        </div>
+      </div>
+
+      <div class="menu-row">
+        <div class="item-info">
+          <span class="item-name">咖哩三寶</span>
+          <span class="item-price">$140</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-step minus" aria-label="減少">−</button>
+          <div class="qty-box">0</div>
+          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        </div>
+      </div>
+
+      <div class="menu-row">
+        <div class="item-info">
+          <span class="item-name">上湯三寶（不辣）</span>
+          <span class="item-price">$140</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-step minus" aria-label="減少">−</button>
+          <div class="qty-box">0</div>
+          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        </div>
+      </div>
+
+      <div class="menu-row">
+        <div class="item-info">
+          <span class="item-name">咖哩四寶</span>
+          <span class="item-price">$190</span>
+        </div>
+        <div class="controls">
+          <button type="button" class="btn-step minus" aria-label="減少">−</button>
+          <div class="qty-box">0</div>
+          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <button type="button" class="btn-confirm">確認</button>
+    </footer>
+  </div>
+</body>
+</html>
