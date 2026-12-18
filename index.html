@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HK mama｜今日收銀</title>
+  <title>香港媽媽｜今日收銀</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --mint: #A8C8B5;
+      --mint-pill: rgba(255, 255, 255, 0.42);
       --mint-deep: #2F7A70;
       --mint-deep-active: #246159;
       --mint-ink: #1C4B44;
@@ -44,36 +45,94 @@
       background: var(--bg);
     }
 
-    /* 頂部：薄荷綠底 + HK mama logo + 今日總金額 */
+    /* 頂部：薄荷綠底 + HK mama logo + 香港媽媽標題 + 日期切換 + 今日總金額 */
     .header {
       position: sticky;
       top: 0;
       z-index: 10;
       background: var(--mint);
       color: var(--mint-ink);
-      padding: 10px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       box-shadow: 0 2px 10px rgba(47, 122, 112, 0.14);
     }
 
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
     .header-logo {
-      width: 60px;
-      height: 60px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
     }
 
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--mint-ink);
+      letter-spacing: 1px;
+    }
+
+    .date-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--mint-pill);
+      border-radius: 999px;
+      padding: 2px 4px;
+      width: fit-content;
+    }
+
+    .date-btn {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--mint-ink);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .date-text {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--mint-ink);
+      padding: 0 3px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
     .header-summary {
-      flex: 1;
       text-align: right;
+      flex-shrink: 0;
     }
 
     .header-label {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 1px;
       color: var(--mint-ink);
@@ -82,7 +141,7 @@
     }
 
     .header-total {
-      font-size: 34px;
+      font-size: 32px;
       font-weight: 800;
       line-height: 1.05;
       color: #ffffff;
@@ -215,9 +274,19 @@
 <body>
   <div class="app">
     <header class="header">
-      <img src="logo.jpg" alt="HK mama" class="header-logo" />
+      <div class="brand-block">
+        <img src="logo.jpg" alt="HK mama" class="header-logo" />
+        <div class="brand-meta">
+          <div class="brand-title">香港媽媽</div>
+          <div class="date-switcher" aria-label="切換日期">
+            <button type="button" class="date-btn" aria-label="前一日">‹</button>
+            <span class="date-text">2026/12/19 (六)</span>
+            <button type="button" class="date-btn" aria-label="後一日">›</button>
+          </div>
+        </div>
+      </div>
       <div class="header-summary">
-        <div class="header-label">今日總金額</div>
+        <div class="header-label">當日總金額</div>
         <div class="header-total">NT$ 0</div>
       </div>
     </header>
