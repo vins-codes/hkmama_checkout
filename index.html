@@ -3,17 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>香港媽媽｜今日收銀</title>
+  <title>HK mama｜今日收銀</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f1e7;
-      --card: #fffdf8;
-      --green: #184a2c;
-      --green-dark: #10361f;
-      --red: #a9241b;
-      --border: #d9ceb8;
-      --text: #1f1f1f;
-      --muted: #6b6456;
+      --mint: #A8C8B5;
+      --mint-deep: #2F7A70;
+      --mint-deep-active: #246159;
+      --mint-ink: #1C4B44;
+      --bg: #FAF7F2;
+      --card: #FFFDF9;
+      --border: #E8DFD1;
+      --minus-bg: #F1E9DC;
+      --price: #B5473A;
+      --text: #3A352F;
     }
 
     * {
@@ -27,7 +32,7 @@
       height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: "Nunito", "Zen Maru Gothic", ui-rounded, "Hiragino Maru Gothic ProN", "PingFang HK", "Noto Sans TC", sans-serif;
     }
 
     .app {
@@ -39,40 +44,61 @@
       background: var(--bg);
     }
 
-    /* 頂部：今日總金額 */
+    /* 頂部：薄荷綠底 + HK mama logo + 今日總金額 */
     .header {
       position: sticky;
       top: 0;
       z-index: 10;
-      background: var(--green);
-      color: #fff;
-      padding: 14px 16px 12px;
-      text-align: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      background: var(--mint);
+      color: var(--mint-ink);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(47, 122, 112, 0.14);
+    }
+
+    .header-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .header-summary {
+      flex: 1;
+      text-align: right;
     }
 
     .header-label {
       font-size: 13px;
+      font-weight: 700;
       letter-spacing: 1px;
-      opacity: 0.88;
-      margin-bottom: 2px;
+      color: var(--mint-ink);
+      opacity: 0.85;
+      margin-bottom: 1px;
     }
 
     .header-total {
-      font-size: 36px;
+      font-size: 34px;
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(28, 75, 68, 0.22);
       font-variant-numeric: tabular-nums;
     }
 
-    /* 中間：8 行菜式 */
+    /* 中間：米白色底 + 8 行菜式 */
     .menu-list {
       flex: 1;
-      padding: 8px 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 7px;
       justify-content: space-between;
+      background: var(--bg);
     }
 
     .menu-row {
@@ -82,9 +108,10 @@
       gap: 8px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 14px;
+      padding: 8px 12px;
       flex: 1;
+      box-shadow: 0 1px 3px rgba(58, 53, 47, 0.04);
     }
 
     .item-info {
@@ -100,13 +127,13 @@
       font-size: 16px;
       font-weight: 700;
       color: var(--text);
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     .item-price {
       font-size: 14px;
-      font-weight: 700;
-      color: var(--red);
+      font-weight: 800;
+      color: var(--price);
       white-space: nowrap;
     }
 
@@ -120,9 +147,9 @@
     .btn-step {
       width: 40px;
       height: 40px;
-      border-radius: 8px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: #efe7d6;
+      background: var(--minus-bg);
       color: var(--text);
       font-size: 22px;
       font-weight: 700;
@@ -135,19 +162,19 @@
     }
 
     .btn-step.plus {
-      background: var(--green);
-      border-color: var(--green);
-      color: #fff;
+      background: var(--mint-deep);
+      border-color: var(--mint-deep);
+      color: #ffffff;
     }
 
     .qty-box {
       width: 40px;
       height: 40px;
-      border-radius: 8px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: #fff;
+      background: #ffffff;
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -169,26 +196,30 @@
       width: 100%;
       height: 54px;
       border: none;
-      border-radius: 12px;
-      background: var(--green);
-      color: #fff;
+      border-radius: 16px;
+      background: var(--mint-deep);
+      color: #ffffff;
+      font-family: inherit;
       font-size: 20px;
       font-weight: 800;
-      letter-spacing: 4px;
+      letter-spacing: 5px;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(24, 74, 44, 0.25);
+      box-shadow: 0 3px 10px rgba(47, 122, 112, 0.25);
     }
 
     .btn-confirm:active {
-      background: var(--green-dark);
+      background: var(--mint-deep-active);
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="header">
-      <div class="header-label">今日總金額</div>
-      <div class="header-total">NT$ 0</div>
+      <img src="logo.jpg" alt="HK mama" class="header-logo" />
+      <div class="header-summary">
+        <div class="header-label">今日總金額</div>
+        <div class="header-total">NT$ 0</div>
+      </div>
     </header>
 
     <main class="menu-list">
