@@ -25,6 +25,7 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -1220,6 +1221,14 @@
       const btn = e.target.closest('.btn-del');
       if (!btn) return;
       deleteTx(btn.dataset.txId);
+    });
+
+    // 防止 iOS / 手機快速連撳（例如連撳兩下加號）觸發畫面放大
+    document.addEventListener('dblclick', e => {
+      e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('gesturestart', e => {
+      e.preventDefault();
     });
 
     // Init
