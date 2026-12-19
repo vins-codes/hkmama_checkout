@@ -826,10 +826,10 @@
 
 
   <script>
-    const STORAGE_KEY = 'hkmama_checkout_records_v2';
+    const STORAGE_KEY = 'hkmama_checkout_records_v3';
     const DEVICE_KEY = 'hkmama_checkout_device_id_v1';
     // 清除正式上線前嘅測試資料
-    try { localStorage.removeItem('hkmama_checkout_records_v1'); } catch (e) {}
+    try { localStorage.removeItem('hkmama_checkout_records_v1'); localStorage.removeItem('hkmama_checkout_records_v2'); localStorage.removeItem('hkmama_checkout_pending_ops_v1'); localStorage.removeItem('hkmama_checkout_cloud_cache_v1'); } catch (e) {}
 
     function detectDeviceType() {
       const ua = navigator.userAgent || '';
@@ -916,8 +916,8 @@
     // ===== Google Sheet 雲端同步（離線優先 + 待同步佇列） =====
     const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxx0Z41jeizWhjYRHo2T_NZUI6eEIqVBRl0qFauXjR2Gyk-gjIq53i9cFmDmL_BW5nN/exec';
     const SYNC_URL_KEY = 'hkmama_checkout_sync_url_v1';
-    const PENDING_OPS_KEY = 'hkmama_checkout_pending_ops_v1';
-    const CLOUD_CACHE_KEY = 'hkmama_checkout_cloud_cache_v1';
+    const PENDING_OPS_KEY = 'hkmama_checkout_pending_ops_v2';
+    const CLOUD_CACHE_KEY = 'hkmama_checkout_cloud_cache_v2';
     const SYNC_INTERVAL_MS = 12000;
     const SYNC_TIMEOUT_MS = 20000;
 
