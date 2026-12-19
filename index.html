@@ -519,6 +519,106 @@
       font-weight: 900;
       cursor: pointer;
     }
+
+    /* 扣數二次確認視窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(28, 75, 68, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 2px solid #E5B9B3;
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 12px 32px rgba(28, 75, 68, 0.25);
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--price);
+      text-align: center;
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .modal-items {
+      background: #FDEEEC;
+      border: 1px solid #F2C8C3;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .modal-item-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-item-line.neg {
+      color: var(--price);
+    }
+
+    .modal-total-line {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #E5B9B3;
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--price);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      height: 48px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-btn.cancel {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .modal-btn.danger {
+      background: var(--price);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(181, 71, 58, 0.25);
+    }
   </style>
 </head>
 <body>
@@ -603,6 +703,18 @@
     <span id="toastText">已記帳</span>
     <button type="button" class="toast-undo" id="toastUndoBtn">復原</button>
   </div>
+  <div class="modal-backdrop hidden" id="deductModal" role="dialog" aria-modal="true" aria-labelledby="deductModalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="deductModalTitle">你而家係扣數喎！</h3>
+      <p class="modal-desc">請確認係咪要扣減以下品項：</p>
+      <div class="modal-items" id="deductModalItems"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="deductCancelBtn">取消</button>
+        <button type="button" class="modal-btn danger" id="deductConfirmBtn">確認扣數</button>
+      </div>
+    </div>
+  </div>
+
 
   <script>
     const STORAGE_KEY = 'hkmama_checkout_records_v1';
@@ -615,7 +727,7 @@
       { id: 'curry4', name: '咖哩四寶', price: 190, combo: false },
       { id: 'soup3', name: '上湯三寶（不辣）', price: 140, combo: false },
       { id: 'putchai', name: '紅豆砵仔糕', price: 50, combo: false },
-      { id: 'siumai_addon', name: '燒賣加購（4粒）', price: 80, combo: false }
+      { id: 'siumai_addon', name: '＋燒賣加購（4粒）', price: 50, combo: false }
     ];
 
     const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -776,23 +888,27 @@
       }, 4500);
     }
 
-    function confirmOrder() {
-      if (!hasDraftEntries()) {
-        showToast('請先加減品項數量', false);
-        return;
-      }
+    let pendingSubmission = null;
 
-      const items = [];
-      let total = 0;
-      MENU_ITEMS.forEach(item => {
-        const q = draftQty[item.id] || 0;
-        if (q !== 0) {
-          const subtotal = q * item.price;
-          items.push({ id: item.id, name: item.name, price: item.price, qty: q, subtotal });
-          total += subtotal;
-        }
-      });
+    function openDeductModal(items, total) {
+      pendingSubmission = { items, total };
+      const listEl = document.getElementById('deductModalItems');
+      const lines = items.map(it => {
+        const sign = it.qty > 0 ? '+' : '';
+        const cls = it.qty < 0 ? 'modal-item-line neg' : 'modal-item-line';
+        return `<div class="${cls}"><span>${it.name} ${sign}${it.qty}</span><span>${it.subtotal > 0 ? '+' : ''}${formatMoney(it.subtotal)}</span></div>`;
+      }).join('');
+      const totalSign = total > 0 ? '+' : '';
+      listEl.innerHTML = `${lines}<div class="modal-total-line"><span>合計變動</span><span>${totalSign}${formatMoney(total)}</span></div>`;
+      document.getElementById('deductModal').classList.remove('hidden');
+    }
 
+    function closeDeductModal() {
+      pendingSubmission = null;
+      document.getElementById('deductModal').classList.add('hidden');
+    }
+
+    function commitOrder(items, total) {
       const now = new Date();
       const timeStr = now.toTimeString().slice(0, 8);
       const tx = {
@@ -815,6 +931,31 @@
 
       const sign = total >= 0 ? '+' : '';
       showToast(`已記帳 ${sign}${formatMoney(total)}`, true);
+    }
+
+    function confirmOrder() {
+      if (!hasDraftEntries()) {
+        showToast('請先加減品項數量', false);
+        return;
+      }
+
+      const items = [];
+      let total = 0;
+      MENU_ITEMS.forEach(item => {
+        const q = draftQty[item.id] || 0;
+        if (q !== 0) {
+          const subtotal = q * item.price;
+          items.push({ id: item.id, name: item.name, price: item.price, qty: q, subtotal });
+          total += subtotal;
+        }
+      });
+
+      const hasNegative = items.some(it => it.qty < 0);
+      if (hasNegative) {
+        openDeductModal(items, total);
+        return;
+      }
+      commitOrder(items, total);
     }
 
     function undoLastTx() {
@@ -998,6 +1139,16 @@
     });
 
     document.getElementById('confirmBtn').addEventListener('click', confirmOrder);
+    document.getElementById('deductCancelBtn').addEventListener('click', closeDeductModal);
+    document.getElementById('deductConfirmBtn').addEventListener('click', () => {
+      if (!pendingSubmission) return;
+      const { items, total } = pendingSubmission;
+      closeDeductModal();
+      commitOrder(items, total);
+    });
+    document.getElementById('deductModal').addEventListener('click', e => {
+      if (e.target.id === 'deductModal') closeDeductModal();
+    });
     document.getElementById('openReportBtn').addEventListener('click', () => switchPage('report'));
     document.getElementById('headerSummaryBtn').addEventListener('click', () => {
       switchPage(currentPage === 'order' ? 'report' : 'order');
