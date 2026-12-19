@@ -1,3 +1,5 @@
+/** @OnlyCurrentDoc */
+
 /**
  * 香港媽媽市集記帳 — Google Apps Script 雲端同步
  *
