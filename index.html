@@ -195,16 +195,16 @@
     .controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
-    /* 加號同減號統一用同一隻湖水綠色 #2F7A70 */
+    /* 加號同減號統一用同一隻湖水綠色 #2F7A70，加清晰深色框線防誤撳 */
     .btn-step {
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      border: 1px solid var(--mint-deep);
+      border: 2px solid var(--mint-ink);
       background: var(--mint-deep);
       color: #ffffff;
       font-size: 28px;
@@ -215,11 +215,15 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
+      box-shadow: 0 2px 0 var(--mint-ink);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
     }
 
     .btn-step:active {
       background: var(--mint-deep-active);
-      border-color: var(--mint-deep-active);
+      border-color: var(--mint-ink);
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--mint-ink);
     }
 
     .qty-box {
@@ -285,7 +289,7 @@
     .btn-confirm {
       flex: 1;
       height: 58px;
-      border: none;
+      border: 2.5px solid var(--mint-ink);
       border-radius: 16px;
       background: var(--mint-deep);
       color: #ffffff;
@@ -294,11 +298,14 @@
       font-weight: 900;
       letter-spacing: 3px;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(47, 122, 112, 0.25);
+      box-shadow: 0 3px 0 var(--mint-ink);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
     }
 
     .btn-confirm:active {
       background: var(--mint-deep-active);
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--mint-ink);
     }
 
     /* 第二頁：總額與品項銷量統計 */
