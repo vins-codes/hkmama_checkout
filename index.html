@@ -749,7 +749,9 @@
 
 
   <script>
-    const STORAGE_KEY = 'hkmama_checkout_records_v1';
+    const STORAGE_KEY = 'hkmama_checkout_records_v2';
+    // 清除正式上線前嘅測試資料
+    try { localStorage.removeItem('hkmama_checkout_records_v1'); } catch (e) {}
 
     const MENU_ITEMS = [
       { id: 'combo_a', name: 'A餐-三寶加燒賣（咖哩或上湯）', price: 190, combo: true },
