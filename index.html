@@ -651,6 +651,69 @@
       border-top-color: var(--mint);
       color: var(--mint-ink);
     }
+
+    /* 雲端同步狀態小標籤 */
+    .date-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sync-badge.ok {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      color: var(--mint-ink);
+    }
+
+    .sync-badge.warn {
+      background: #FDEEEC;
+      border-color: #E2B8B3;
+      color: var(--price);
+    }
+
+    .sync-input {
+      width: 100%;
+      height: 44px;
+      border: 2px solid #9CA3AF;
+      border-radius: 12px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .sync-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 8px;
+      word-break: break-all;
+    }
+
+    .sync-help {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 8px 0 0;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
@@ -665,7 +728,10 @@
       </header>
       <div class="date-bar" aria-label="切換日期">
         <button type="button" class="date-btn" id="prevDateBtn" aria-label="前一日">‹</button>
-        <span class="date-text" id="dateDisplay">2026年12月19日（六）</span>
+        <div class="date-center">
+          <span class="date-text" id="dateDisplay">2026年12月19日（六）</span>
+          <span class="sync-badge local" id="syncBadge" title="雲端同步狀態">本機模式</span>
+        </div>
         <button type="button" class="date-btn" id="nextDateBtn" aria-label="後一日">›</button>
       </div>
     </div>
@@ -723,6 +789,17 @@
           <span id="logCountTag" style="font-size:13px;color:var(--muted);">0 單</span>
         </h2>
         <div class="log-list" id="logList"></div>
+      </div>
+
+      <div class="section-card" id="syncSettingsCard">
+        <h2 class="section-title"><span>雲端同步設定</span></h2>
+        <p class="sync-status" id="syncSettingsStatus">目前狀態：本機模式</p>
+        <input type="url" class="sync-input" id="syncUrlInput" placeholder="貼上 Apps Script 網址（…/exec）" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div class="export-row">
+          <button type="button" class="btn-export" id="syncSaveBtn">儲存並同步</button>
+          <button type="button" class="btn-export secondary" id="syncNowBtn">立即同步</button>
+        </div>
+        <p class="sync-help">設定後，每部手機都會自動同步同一份 Google Sheet 紀錄；冇訊號時照樣記帳，有訊號即自動補傳。</p>
       </div>
     </section>
 
@@ -836,12 +913,335 @@
     let lastSavedTx = null;
     let toastTimer = null;
 
+    // ===== Google Sheet 雲端同步（離線優先 + 待同步佇列） =====
+    const DEFAULT_SYNC_URL = '';
+    const SYNC_URL_KEY = 'hkmama_checkout_sync_url_v1';
+    const PENDING_OPS_KEY = 'hkmama_checkout_pending_ops_v1';
+    const CLOUD_CACHE_KEY = 'hkmama_checkout_cloud_cache_v1';
+    const SYNC_INTERVAL_MS = 12000;
+    const SYNC_TIMEOUT_MS = 20000;
+
+    let syncInFlight = false;
+    let syncState = { lastOk: 0, lastError: '' };
+
+    function isValidSyncUrl(url) {
+      return /^https?:\/\/[^\s]+$/.test(url || '');
+    }
+
+    function getSyncUrl() {
+      try {
+        const saved = localStorage.getItem(SYNC_URL_KEY);
+        if (saved) return saved;
+      } catch (e) {}
+      return DEFAULT_SYNC_URL || '';
+    }
+
+    function setSyncUrl(url) {
+      try {
+        if (url) localStorage.setItem(SYNC_URL_KEY, url);
+        else localStorage.removeItem(SYNC_URL_KEY);
+      } catch (e) {}
+    }
+
+    // 網址參數 ?sync=<encodedUrl> 可以一次過設定同步網址
+    function applySyncUrlFromQuery() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromQuery = (params.get('sync') || '').trim();
+        if (fromQuery && isValidSyncUrl(fromQuery)) {
+          setSyncUrl(fromQuery);
+          params.delete('sync');
+          const qs = params.toString();
+          const clean = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+          window.history.replaceState(null, '', clean);
+        }
+      } catch (e) {}
+    }
+
+    function loadPendingOps() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PENDING_OPS_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePendingOps(ops) {
+      try { localStorage.setItem(PENDING_OPS_KEY, JSON.stringify(ops)); } catch (e) {}
+    }
+
+    function enqueueOp(op) {
+      const ops = loadPendingOps();
+      ops.push(op);
+      savePendingOps(ops);
+      updateSyncBadge();
+    }
+
+    function loadCloudCache() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CLOUD_CACHE_KEY) || 'null');
+        if (parsed && Array.isArray(parsed.records)) return parsed;
+      } catch (e) {}
+      return { records: [], fetchedAt: 0 };
+    }
+
+    function saveCloudCache(records) {
+      try {
+        localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify({ records, fetchedAt: Date.now() }));
+      } catch (e) {}
+    }
+
+    function groupRecordsByDate(list) {
+      const all = {};
+      list.forEach(tx => {
+        if (!tx || !tx.id) return;
+        const dk = tx.date || currentDateKey;
+        if (!Array.isArray(all[dk])) all[dk] = [];
+        all[dk].push(Object.assign({}, tx, { date: dk }));
+      });
+      Object.keys(all).forEach(dk => {
+        all[dk].sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+      });
+      return all;
+    }
+
+    // 合併：以雲端為準，再疊加本機未送出嘅 add / delete（同埋從未上傳過嘅本機紀錄）
+    function getMergedRecords() {
+      const syncUrl = getSyncUrl();
+      if (!syncUrl) return loadLocalRecords();
+
+      const map = new Map();
+      loadCloudCache().records.forEach(tx => { if (tx && tx.id) map.set(tx.id, tx); });
+
+      const ops = loadPendingOps();
+      const deletedIds = new Set();
+      ops.forEach(op => {
+        if (op.action === 'delete') deletedIds.add(op.txId);
+      });
+
+      // 本機紀錄：只補返「未上傳過」嘅（例如設定同步之前已經記低嘅單）
+      const local = loadLocalRecords();
+      Object.keys(local).forEach(dk => {
+        (Array.isArray(local[dk]) ? local[dk] : []).forEach(tx => {
+          if (tx && tx.id && !tx.synced && !map.has(tx.id)) {
+            map.set(tx.id, Object.assign({}, tx, { date: tx.date || dk }));
+          }
+        });
+      });
+
+      ops.forEach(op => {
+        if (op.action === 'add' && op.tx) map.set(op.tx.id, op.tx);
+      });
+      deletedIds.forEach(id => map.delete(id));
+
+      return groupRecordsByDate(Array.from(map.values()));
+    }
+
+    // 將本機未上傳、又未喺佇列入面嘅紀錄加入待同步佇列
+    function queueUnsyncedLocalRecords() {
+      if (!getSyncUrl()) return;
+      const ops = loadPendingOps();
+      const known = new Set();
+      ops.forEach(op => {
+        if (op.action === 'add' && op.tx) known.add(op.tx.id);
+        if (op.action === 'delete') known.add(op.txId);
+      });
+      loadCloudCache().records.forEach(tx => { if (tx && tx.id) known.add(tx.id); });
+
+      const local = loadLocalRecords();
+      let changed = false;
+      Object.keys(local).sort().forEach(dk => {
+        (Array.isArray(local[dk]) ? local[dk] : []).forEach(tx => {
+          if (!tx || !tx.id || tx.synced || known.has(tx.id)) return;
+          ops.push({ action: 'add', tx: Object.assign({}, tx, { date: tx.date || dk }) });
+          known.add(tx.id);
+          changed = true;
+        });
+      });
+      if (changed) savePendingOps(ops);
+    }
+
+    function markLocalSynced(txId) {
+      const local = loadLocalRecords();
+      let changed = false;
+      Object.keys(local).forEach(dk => {
+        (Array.isArray(local[dk]) ? local[dk] : []).forEach(tx => {
+          if (tx && tx.id === txId && !tx.synced) { tx.synced = true; changed = true; }
+        });
+      });
+      if (changed) saveLocalRecords(local);
+    }
+
+    function removeLocalTx(txId) {
+      const local = loadLocalRecords();
+      let changed = false;
+      Object.keys(local).forEach(dk => {
+        if (!Array.isArray(local[dk])) return;
+        const before = local[dk].length;
+        local[dk] = local[dk].filter(t => t.id !== txId);
+        if (local[dk].length !== before) changed = true;
+      });
+      if (changed) saveLocalRecords(local);
+    }
+
+    function fetchWithTimeout(url, options) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const opts = Object.assign({}, options || {});
+      if (controller) opts.signal = controller.signal;
+      const timer = setTimeout(() => { if (controller) controller.abort(); }, SYNC_TIMEOUT_MS);
+      return fetch(url, opts).finally(() => clearTimeout(timer));
+    }
+
+    async function postOp(syncUrl, op) {
+      const body = op.action === 'add'
+        ? { action: 'add', tx: op.tx }
+        : { action: 'delete', txId: op.txId };
+      const res = await fetchWithTimeout(syncUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || data.ok !== true) throw new Error((data && data.error) || 'sync failed');
+      return data;
+    }
+
+    async function fetchCloudRecords(syncUrl) {
+      const sep = syncUrl.indexOf('?') === -1 ? '?' : '&';
+      const res = await fetchWithTimeout(syncUrl + sep + '_ts=' + Date.now(), {
+        method: 'GET',
+        redirect: 'follow',
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || data.ok !== true || !Array.isArray(data.records)) {
+        throw new Error((data && data.error) || 'bad response');
+      }
+      return data.records;
+    }
+
+    function sameOp(a, b) {
+      if (a.action !== b.action) return false;
+      if (a.action === 'add') return a.tx && b.tx && a.tx.id === b.tx.id;
+      return a.txId === b.txId;
+    }
+
+    async function syncFromCloud() {
+      const syncUrl = getSyncUrl();
+      updateSyncBadge();
+      if (!syncUrl || syncInFlight) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        syncState.lastError = 'offline';
+        updateSyncBadge();
+        return;
+      }
+      syncInFlight = true;
+      try {
+        queueUnsyncedLocalRecords();
+
+        // 1) 逐筆補傳待同步操作（保持順序）
+        let guard = 0;
+        while (guard++ < 500) {
+          const ops = loadPendingOps();
+          if (ops.length === 0) break;
+          const op = ops[0];
+          await postOp(syncUrl, op);
+          const latest = loadPendingOps();
+          const idx = latest.findIndex(o => sameOp(o, op));
+          if (idx !== -1) latest.splice(idx, 1);
+          savePendingOps(latest);
+          if (op.action === 'add' && op.tx) markLocalSynced(op.tx.id);
+          updateSyncBadge();
+        }
+
+        // 2) 拉取雲端最新全體紀錄
+        const records = await fetchCloudRecords(syncUrl);
+        saveCloudCache(records);
+
+        syncState.lastOk = Date.now();
+        syncState.lastError = '';
+      } catch (err) {
+        syncState.lastError = String((err && err.message) || err);
+      } finally {
+        syncInFlight = false;
+        updateSyncBadge();
+        renderHeader();
+        if (currentPage === 'report') renderReportPage();
+      }
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById('syncBadge');
+      const syncUrl = getSyncUrl();
+      const pending = loadPendingOps().length;
+      let text = '本機模式';
+      let cls = 'sync-badge local';
+      if (syncUrl) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          text = pending > 0 ? '離線・待同步 ' + pending + ' 筆' : '離線';
+          cls = 'sync-badge warn';
+        } else if (pending > 0) {
+          text = '待同步 ' + pending + ' 筆';
+          cls = 'sync-badge warn';
+        } else if (syncState.lastError) {
+          text = '同步失敗・稍後重試';
+          cls = 'sync-badge warn';
+        } else if (syncState.lastOk) {
+          text = '雲端已同步';
+          cls = 'sync-badge ok';
+        } else {
+          text = '雲端同步中…';
+          cls = 'sync-badge local';
+        }
+      }
+      if (badge) {
+        badge.textContent = text;
+        badge.className = cls;
+      }
+      const statusEl = document.getElementById('syncSettingsStatus');
+      if (statusEl) {
+        statusEl.textContent = syncUrl
+          ? '目前狀態：' + text + (syncState.lastError && syncState.lastError !== 'offline' ? '（' + syncState.lastError + '）' : '')
+          : '目前狀態：本機模式（未設定雲端同步網址）';
+      }
+    }
+
+    function renderSyncSettings() {
+      const input = document.getElementById('syncUrlInput');
+      if (input && document.activeElement !== input) input.value = getSyncUrl();
+      updateSyncBadge();
+    }
+
+    function saveSyncSettings() {
+      const input = document.getElementById('syncUrlInput');
+      const url = (input.value || '').trim();
+      if (url && !isValidSyncUrl(url)) {
+        showToast('網址格式唔啱，請貼上 Apps Script 嘅 /exec 網址', false);
+        return;
+      }
+      const prev = getSyncUrl();
+      setSyncUrl(url);
+      if (url && url !== prev) {
+        syncState = { lastOk: 0, lastError: '' };
+        queueUnsyncedLocalRecords();
+      }
+      updateSyncBadge();
+      renderHeader();
+      if (currentPage === 'report') renderReportPage();
+      showToast(url ? '已儲存雲端同步網址' : '已清除雲端同步網址，改用本機模式', false);
+      if (url) syncFromCloud();
+    }
+
     function resetDraft() {
       draftQty = {};
       MENU_ITEMS.forEach(item => { draftQty[item.id] = 0; });
     }
 
-    function loadAllRecords() {
+    function loadLocalRecords() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return {};
@@ -852,8 +1252,13 @@
       }
     }
 
-    function saveAllRecords(data) {
+    function saveLocalRecords(data) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // 畫面顯示用：未設定同步＝本機紀錄；已設定同步＝雲端 + 本機待同步合併
+    function loadAllRecords() {
+      return getMergedRecords();
     }
 
     function getDayRecords(dateKey) {
@@ -1004,10 +1409,14 @@
         total
       };
 
-      const all = loadAllRecords();
+      const all = loadLocalRecords();
       if (!Array.isArray(all[currentDateKey])) all[currentDateKey] = [];
       all[currentDateKey].push(tx);
-      saveAllRecords(all);
+      saveLocalRecords(all);
+      if (getSyncUrl()) {
+        enqueueOp({ action: 'add', tx });
+        syncFromCloud();
+      }
 
       lastSavedTx = { dateKey: currentDateKey, id: tx.id };
       resetDraft();
@@ -1041,14 +1450,11 @@
 
     function undoLastTx() {
       if (!lastSavedTx) return;
-      const all = loadAllRecords();
-      const list = all[lastSavedTx.dateKey];
-      if (Array.isArray(list)) {
-        const idx = list.findIndex(t => t.id === lastSavedTx.id);
-        if (idx !== -1) {
-          list.splice(idx, 1);
-          saveAllRecords(all);
-        }
+      const undoId = lastSavedTx.id;
+      removeLocalTx(undoId);
+      if (getSyncUrl()) {
+        enqueueOp({ action: 'delete', txId: undoId });
+        syncFromCloud();
       }
       lastSavedTx = null;
       document.getElementById('toast').classList.add('hidden');
@@ -1135,11 +1541,11 @@
 
     function deleteTx(txId) {
       if (!confirm('確定要刪除呢一單紀錄？')) return;
-      const all = loadAllRecords();
-      const list = all[currentDateKey];
-      if (!Array.isArray(list)) return;
-      all[currentDateKey] = list.filter(t => t.id !== txId);
-      saveAllRecords(all);
+      removeLocalTx(txId);
+      if (getSyncUrl()) {
+        enqueueOp({ action: 'delete', txId });
+        syncFromCloud();
+      }
       renderHeader();
       renderReportPage();
     }
@@ -1206,6 +1612,8 @@
       document.getElementById('reportPage').classList.toggle('hidden', isOrder);
       document.getElementById('reportFooter').classList.toggle('hidden', isOrder);
       if (!isOrder) {
+        renderSyncSettings();
+        syncFromCloud();
         renderReportPage();
         window.scrollTo(0, 0);
       }
@@ -1249,6 +1657,22 @@
     document.getElementById('toastUndoBtn').addEventListener('click', undoLastTx);
     document.getElementById('exportDayBtn').addEventListener('click', () => downloadCSV('day'));
     document.getElementById('exportAllBtn').addEventListener('click', () => downloadCSV('all'));
+    document.getElementById('syncSaveBtn').addEventListener('click', saveSyncSettings);
+    document.getElementById('syncNowBtn').addEventListener('click', () => {
+      if (!getSyncUrl()) {
+        showToast('請先貼上並儲存雲端同步網址', false);
+        return;
+      }
+      syncFromCloud();
+    });
+    document.getElementById('syncBadge').addEventListener('click', () => switchPage('report'));
+    window.addEventListener('online', () => { updateSyncBadge(); syncFromCloud(); });
+    window.addEventListener('offline', () => updateSyncBadge());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncFromCloud();
+    });
+    setInterval(syncFromCloud, SYNC_INTERVAL_MS);
+
     document.getElementById('logList').addEventListener('click', e => {
       const btn = e.target.closest('.btn-del');
       if (!btn) return;
@@ -1262,12 +1686,15 @@
 
 
     // Init
+    applySyncUrlFromQuery();
     resetDraft();
     renderHeader();
     renderOrderPage();
     if (window.location.hash === '#report') {
       switchPage('report');
     }
+    renderSyncSettings();
+    syncFromCloud();
   </script>
 </body>
 </html>
