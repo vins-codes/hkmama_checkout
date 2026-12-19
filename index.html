@@ -625,6 +625,31 @@
       border: none;
       box-shadow: 0 3px 10px rgba(181, 71, 58, 0.25);
     }
+
+    .modal-btn.primary {
+      background: var(--mint-deep);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(47, 122, 112, 0.25);
+    }
+
+    .modal-card.normal {
+      border-color: var(--mint);
+    }
+
+    .modal-card.normal .modal-title {
+      color: var(--mint-ink);
+    }
+
+    .modal-card.normal .modal-items {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+    }
+
+    .modal-card.normal .modal-total-line {
+      border-top-color: var(--mint);
+      color: var(--mint-ink);
+    }
   </style>
 </head>
 <body>
@@ -710,13 +735,13 @@
     <button type="button" class="toast-undo" id="toastUndoBtn">復原</button>
   </div>
   <div class="modal-backdrop hidden" id="deductModal" role="dialog" aria-modal="true" aria-labelledby="deductModalTitle">
-    <div class="modal-card">
-      <h3 class="modal-title" id="deductModalTitle">你而家係扣數喎！</h3>
-      <p class="modal-desc">請確認係咪要扣減以下品項：</p>
+    <div class="modal-card" id="confirmModalCard">
+      <h3 class="modal-title" id="deductModalTitle">最後確認</h3>
+      <p class="modal-desc" id="deductModalDesc">請核對以下品項與金額：</p>
       <div class="modal-items" id="deductModalItems"></div>
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" id="deductCancelBtn">取消</button>
-        <button type="button" class="modal-btn danger" id="deductConfirmBtn">確認扣數</button>
+        <button type="button" class="modal-btn primary" id="deductConfirmBtn">確認落單</button>
       </div>
     </div>
   </div>
@@ -896,16 +921,38 @@
 
     let pendingSubmission = null;
 
-    function openDeductModal(items, total) {
+    function openConfirmModal(items, total, isDeduction) {
       pendingSubmission = { items, total };
+      const card = document.getElementById('confirmModalCard');
+      const titleEl = document.getElementById('deductModalTitle');
+      const descEl = document.getElementById('deductModalDesc');
+      const confirmBtn = document.getElementById('deductConfirmBtn');
       const listEl = document.getElementById('deductModalItems');
+
+      if (isDeduction) {
+        card.classList.remove('normal');
+        titleEl.textContent = '你而家係扣數喎！';
+        descEl.textContent = '請確認係咪要扣減以下品項：';
+        confirmBtn.textContent = '確認扣數';
+        confirmBtn.className = 'modal-btn danger';
+      } else {
+        card.classList.add('normal');
+        titleEl.textContent = '最後確認';
+        descEl.textContent = '請核對今單品項同金額：';
+        confirmBtn.textContent = '確認落單';
+        confirmBtn.className = 'modal-btn primary';
+      }
+
       const lines = items.map(it => {
-        const sign = it.qty > 0 ? '+' : '';
+        const qtyLabel = isDeduction ? `${it.qty > 0 ? '+' : ''}${it.qty}` : `× ${it.qty}`;
         const cls = it.qty < 0 ? 'modal-item-line neg' : 'modal-item-line';
-        return `<div class="${cls}"><span>${it.name} ${sign}${it.qty}</span><span>${it.subtotal > 0 ? '+' : ''}${formatMoney(it.subtotal)}</span></div>`;
+        const amtLabel = isDeduction && it.subtotal > 0 ? `+${formatMoney(it.subtotal)}` : formatMoney(it.subtotal);
+        return `<div class="${cls}"><span>${it.name} ${qtyLabel}</span><span>${amtLabel}</span></div>`;
       }).join('');
-      const totalSign = total > 0 ? '+' : '';
-      listEl.innerHTML = `${lines}<div class="modal-total-line"><span>合計變動</span><span>${totalSign}${formatMoney(total)}</span></div>`;
+
+      const totalLabel = isDeduction ? '合計變動' : '今單合計';
+      const totalAmt = isDeduction && total > 0 ? `+${formatMoney(total)}` : formatMoney(total);
+      listEl.innerHTML = `${lines}<div class="modal-total-line"><span>${totalLabel}</span><span>${totalAmt}</span></div>`;
       document.getElementById('deductModal').classList.remove('hidden');
     }
 
@@ -957,11 +1004,7 @@
       });
 
       const hasNegative = items.some(it => it.qty < 0);
-      if (hasNegative) {
-        openDeductModal(items, total);
-        return;
-      }
-      commitOrder(items, total);
+      openConfirmModal(items, total, hasNegative);
     }
 
     function undoLastTx() {
