@@ -980,11 +980,19 @@
       const dayTotal = getDayTotal(currentDateKey);
       const allTotal = getAllTotal();
 
+      const orderCount = records.filter(tx => {
+        const hasNeg = (tx.items || []).some(it => it.qty < 0);
+        return !hasNeg && (tx.total || 0) > 0;
+      }).length;
+      const deductCount = records.length - orderCount;
+
       document.getElementById('kpiDayTotal').textContent = formatMoney(dayTotal);
-      document.getElementById('kpiDayOrders').textContent = `${records.length} 單`;
+      document.getElementById('kpiDayOrders').textContent = `${orderCount} 單`;
       document.getElementById('kpiAllTotal').textContent = formatMoney(allTotal);
       document.getElementById('reportDateTag').textContent = currentDateKey;
-      document.getElementById('logCountTag').textContent = `${records.length} 單`;
+      document.getElementById('logCountTag').textContent = deductCount > 0
+        ? `${orderCount} 單・${deductCount} 筆扣數`
+        : `${orderCount} 單`;
 
       // 各品項累計數量與金額
       const counts = {};
