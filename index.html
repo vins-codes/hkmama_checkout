@@ -203,11 +203,12 @@
     .btn-step {
       width: 50px;
       height: 50px;
+      padding: 0;
       border-radius: 14px;
-      border: 2.5px solid #6B7280;
+      border: 2px solid #9CA3AF;
       background: var(--mint-deep);
       color: #ffffff;
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 800;
       line-height: 1;
       display: inline-flex;
@@ -215,15 +216,13 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      box-shadow: 0 2px 0 #6B7280;
-      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      box-shadow: none;
+      transition: background 0.08s ease;
     }
 
     .btn-step:active {
       background: var(--mint-deep-active);
-      border-color: #4B5563;
-      transform: translateY(1px);
-      box-shadow: 0 1px 0 #4B5563;
+      border-color: #6B7280;
     }
 
     .qty-box {
@@ -289,7 +288,8 @@
     .btn-confirm {
       flex: 1;
       height: 58px;
-      border: 2.5px solid #6B7280;
+      padding: 0;
+      border: 2px solid #9CA3AF;
       border-radius: 16px;
       background: var(--mint-deep);
       color: #ffffff;
@@ -298,15 +298,13 @@
       font-weight: 900;
       letter-spacing: 3px;
       cursor: pointer;
-      box-shadow: 0 3px 0 #6B7280;
-      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      box-shadow: none;
+      transition: background 0.08s ease;
     }
 
     .btn-confirm:active {
       background: var(--mint-deep-active);
-      border-color: #4B5563;
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #4B5563;
+      border-color: #6B7280;
     }
 
     /* 第二頁：總額與品項銷量統計 */
