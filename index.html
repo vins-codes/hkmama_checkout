@@ -750,8 +750,36 @@
 
   <script>
     const STORAGE_KEY = 'hkmama_checkout_records_v2';
+    const DEVICE_KEY = 'hkmama_checkout_device_id_v1';
     // 清除正式上線前嘅測試資料
     try { localStorage.removeItem('hkmama_checkout_records_v1'); } catch (e) {}
+
+    function detectDeviceType() {
+      const ua = navigator.userAgent || '';
+      if (/iPhone/i.test(ua)) return 'iPhone';
+      if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
+      if (/Android/i.test(ua)) return 'Android';
+      if (/Macintosh|Mac OS X/i.test(ua)) return 'Mac';
+      if (/Windows/i.test(ua)) return 'Windows';
+      return 'Device';
+    }
+
+    function getDeviceTag() {
+      try {
+        const saved = localStorage.getItem(DEVICE_KEY);
+        if (saved) return saved;
+      } catch (e) {}
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      const tag = `${detectDeviceType()}-${code}`;
+      try { localStorage.setItem(DEVICE_KEY, tag); } catch (e) {}
+      return tag;
+    }
+
+    const CURRENT_DEVICE = getDeviceTag();
 
     const MENU_ITEMS = [
       { id: 'combo_a', name: 'A餐-三寶加燒賣（咖哩或上湯）', price: 190, combo: true },
@@ -971,6 +999,7 @@
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         date: currentDateKey,
         time: timeStr,
+        device: CURRENT_DEVICE,
         items,
         total
       };
@@ -1041,7 +1070,7 @@
       document.getElementById('kpiDayTotal').textContent = formatMoney(dayTotal);
       document.getElementById('kpiDayOrders').textContent = `${orderCount} 單`;
       document.getElementById('kpiAllTotal').textContent = formatMoney(allTotal);
-      document.getElementById('reportDateTag').textContent = currentDateKey;
+      document.getElementById('reportDateTag').textContent = `${currentDateKey} · ${CURRENT_DEVICE}`;
       document.getElementById('logCountTag').textContent = deductCount > 0
         ? `${orderCount} 單・${deductCount} 筆扣數`
         : `${orderCount} 單`;
@@ -1092,7 +1121,7 @@
         div.className = 'log-item';
         div.innerHTML = `
           <div class="log-main">
-            <div class="log-meta">#${orderNo} · ${tx.time}</div>
+            <div class="log-meta">#${orderNo} · ${tx.time} · ${tx.device || CURRENT_DEVICE}</div>
             <div class="log-detail">${detail}</div>
           </div>
           <div class="log-right">
@@ -1127,7 +1156,7 @@
         ? [currentDateKey]
         : Object.keys(all).sort();
 
-      const rows = [['日期', '時間', '當日單號', '品項', '單價', '數量', '小計', '該單總額']];
+      const rows = [['日期', '時間', '當日單號', '裝置', '品項', '單價', '數量', '小計', '該單總額']];
       let hasData = false;
 
       dateKeys.forEach(dk => {
@@ -1139,6 +1168,7 @@
               dk,
               tx.time,
               idx + 1,
+              tx.device || CURRENT_DEVICE,
               it.name,
               it.price,
               it.qty,
@@ -1160,8 +1190,8 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = scope === 'day'
-        ? `hkmama-sales-${currentDateKey}.csv`
-        : 'hkmama-sales-all.csv';
+        ? `hkmama-sales-${currentDateKey}-${CURRENT_DEVICE}.csv`
+        : `hkmama-sales-all-${CURRENT_DEVICE}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
