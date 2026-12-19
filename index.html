@@ -199,15 +199,15 @@
       flex-shrink: 0;
     }
 
-    /* 加號同減號統一用同一隻湖水綠色 #2F7A70，加清晰深色框線防誤撳 */
+    /* 加號同減號統一用同一隻湖水綠色 #2F7A70，配清晰灰色框線與加大觸控區 */
     .btn-step {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      border: 2px solid var(--mint-ink);
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: 2.5px solid #6B7280;
       background: var(--mint-deep);
       color: #ffffff;
-      font-size: 28px;
+      font-size: 32px;
       font-weight: 800;
       line-height: 1;
       display: inline-flex;
@@ -215,24 +215,24 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      box-shadow: 0 2px 0 var(--mint-ink);
+      box-shadow: 0 2px 0 #6B7280;
       transition: transform 0.06s ease, box-shadow 0.06s ease;
     }
 
     .btn-step:active {
       background: var(--mint-deep-active);
-      border-color: var(--mint-ink);
+      border-color: #4B5563;
       transform: translateY(1px);
-      box-shadow: 0 1px 0 var(--mint-ink);
+      box-shadow: 0 1px 0 #4B5563;
     }
 
     .qty-box {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 50px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: #ffffff;
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
@@ -289,7 +289,7 @@
     .btn-confirm {
       flex: 1;
       height: 58px;
-      border: 2.5px solid var(--mint-ink);
+      border: 2.5px solid #6B7280;
       border-radius: 16px;
       background: var(--mint-deep);
       color: #ffffff;
@@ -298,14 +298,15 @@
       font-weight: 900;
       letter-spacing: 3px;
       cursor: pointer;
-      box-shadow: 0 3px 0 var(--mint-ink);
+      box-shadow: 0 3px 0 #6B7280;
       transition: transform 0.06s ease, box-shadow 0.06s ease;
     }
 
     .btn-confirm:active {
       background: var(--mint-deep-active);
+      border-color: #4B5563;
       transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--mint-ink);
+      box-shadow: 0 1px 0 #4B5563;
     }
 
     /* 第二頁：總額與品項銷量統計 */
