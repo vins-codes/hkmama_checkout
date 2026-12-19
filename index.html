@@ -12,12 +12,14 @@
       --mint: #A8C8B5;
       --mint-deep: #2F7A70;
       --mint-deep-active: #246159;
+      --mint-soft: #E5F0EA;
       --mint-ink: #1C4B44;
       --bg: #FAF7F2;
       --card: #FFFDF9;
       --border: #E8DFD1;
       --price: #B5473A;
       --text: #3A352F;
+      --muted: #7C7367;
     }
 
     * {
@@ -43,11 +45,15 @@
       background: var(--bg);
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     /* 頂部固定區：薄荷綠品牌列 + 獨立日期切換列 */
     .top-fixed {
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
       box-shadow: 0 2px 10px rgba(47, 122, 112, 0.12);
     }
 
@@ -72,19 +78,19 @@
     .header-summary {
       text-align: right;
       flex-shrink: 0;
+      cursor: pointer;
     }
 
     .header-label {
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
       color: var(--mint-ink);
-      opacity: 0.88;
-      margin-bottom: 0;
+      opacity: 0.9;
     }
 
     .header-total {
-      font-size: 36px;
+      font-size: 34px;
       font-weight: 900;
       line-height: 1.02;
       color: #ffffff;
@@ -119,6 +125,10 @@
       padding: 0;
     }
 
+    .date-btn:active {
+      background: var(--mint-soft);
+    }
+
     .date-text {
       font-size: 18px;
       font-weight: 900;
@@ -127,7 +137,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 中間：米白色底 + 8 行菜式 */
+    /* 第一頁：點餐記帳 */
     .menu-list {
       flex: 1;
       padding: 6px 10px;
@@ -218,7 +228,7 @@
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: #ffffff;
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
@@ -227,33 +237,287 @@
       color: var(--text);
     }
 
-    /* 底部：確認按鈕 */
+    .qty-box.positive {
+      border-color: var(--mint-deep);
+      background: var(--mint-soft);
+      color: var(--mint-ink);
+    }
+
+    .qty-box.negative {
+      border-color: var(--price);
+      background: #FDEEEC;
+      color: var(--price);
+    }
+
+    /* 底部固定列：第二頁入口 + 確認按鈕 */
     .footer {
       position: sticky;
       bottom: 0;
-      z-index: 10;
+      z-index: 20;
       padding: 7px 10px calc(9px + env(safe-area-inset-bottom));
       background: var(--bg);
       border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-summary-link {
+      flex: 0 0 112px;
+      height: 58px;
+      border: 2px solid var(--mint-deep);
+      border-radius: 16px;
+      background: #ffffff;
+      color: var(--mint-deep);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    .btn-summary-link:active {
+      background: var(--mint-soft);
     }
 
     .btn-confirm {
-      width: 100%;
+      flex: 1;
       height: 58px;
       border: none;
       border-radius: 16px;
       background: var(--mint-deep);
       color: #ffffff;
       font-family: inherit;
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: 6px;
+      letter-spacing: 3px;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(47, 122, 112, 0.25);
     }
 
     .btn-confirm:active {
       background: var(--mint-deep-active);
+    }
+
+    /* 第二頁：總額與品項銷量統計 */
+    .report-page {
+      flex: 1;
+      padding: 12px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--mint-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--mint-ink);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .stat-table th,
+    .stat-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .stat-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .stat-table th {
+      text-align: left;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .stat-table .neg {
+      color: var(--price);
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-export {
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: var(--mint-deep);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-export.secondary {
+      background: #ffffff;
+      color: var(--mint-deep);
+      border: 2px solid var(--mint-deep);
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .log-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .log-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .log-detail {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .log-right {
+      text-align: right;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .log-amount {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--mint-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-amount.neg {
+      color: var(--price);
+    }
+
+    .btn-del {
+      border: 1px solid #E2B8B3;
+      background: #FDEEEC;
+      color: var(--price);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-tip {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 14px 0;
+    }
+
+    /* 輕提示 Toast（附復原按鈕） */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%);
+      background: #1C4B44;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      z-index: 50;
+      max-width: 92vw;
+    }
+
+    .toast-undo {
+      border: none;
+      background: #A8C8B5;
+      color: #1C4B44;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -262,135 +526,501 @@
     <div class="top-fixed">
       <header class="header">
         <div class="brand-title">香港媽媽市集記帳</div>
-        <div class="header-summary">
-          <div class="header-label">當日總金額</div>
-          <div class="header-total">NT$ 0</div>
+        <div class="header-summary" id="headerSummaryBtn" title="查看當日總額與明細">
+          <div class="header-label">當日總金額 ›</div>
+          <div class="header-total" id="dayTotalDisplay">NT$ 0</div>
         </div>
       </header>
       <div class="date-bar" aria-label="切換日期">
-        <button type="button" class="date-btn" aria-label="前一日">‹</button>
-        <span class="date-text">2026年12月19日（六）</span>
-        <button type="button" class="date-btn" aria-label="後一日">›</button>
+        <button type="button" class="date-btn" id="prevDateBtn" aria-label="前一日">‹</button>
+        <span class="date-text" id="dateDisplay">2026年12月19日（六）</span>
+        <button type="button" class="date-btn" id="nextDateBtn" aria-label="後一日">›</button>
       </div>
     </div>
 
-    <main class="menu-list">
-      <div class="menu-row">
-        <div class="item-info">
-          <div class="item-top">
-            <span class="item-name combo">A餐-三寶加燒賣（咖哩或上湯）</span>
-            <span class="item-price">$190</span>
-          </div>
+    <!-- 第一頁：點餐記帳 -->
+    <main class="menu-list" id="orderPage"></main>
+
+    <footer class="footer" id="orderFooter">
+      <button type="button" class="btn-summary-link" id="openReportBtn">總額明細</button>
+      <button type="button" class="btn-confirm" id="confirmBtn">確認</button>
+    </footer>
+
+    <!-- 第二頁：總額與品項統計 -->
+    <section class="report-page hidden" id="reportPage">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">當日總額</div>
+          <div class="kpi-value" id="kpiDayTotal">$0</div>
         </div>
-        <div class="controls">
-          <button type="button" class="btn-step minus" aria-label="減少">−</button>
-          <div class="qty-box">0</div>
-          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
+        <div class="kpi-card">
+          <div class="kpi-label">當日單數</div>
+          <div class="kpi-value" id="kpiDayOrders">0 單</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">全部日期合計</div>
+          <div class="kpi-value" id="kpiAllTotal">$0</div>
         </div>
       </div>
 
-      <div class="menu-row">
-        <div class="item-info">
-          <div class="item-top">
-            <span class="item-name combo">B餐-四寶加燒賣、砵仔糕*2</span>
-            <span class="item-price">$290</span>
-          </div>
-        </div>
-        <div class="controls">
-          <button type="button" class="btn-step minus" aria-label="減少">−</button>
-          <div class="qty-box">0</div>
-          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
-        </div>
+      <div class="section-card">
+        <h2 class="section-title">
+          <span>各品項銷量統計</span>
+          <span id="reportDateTag" style="font-size:13px;color:var(--muted);"></span>
+        </h2>
+        <table class="stat-table">
+          <thead>
+            <tr>
+              <th>品項</th>
+              <th class="num">數量</th>
+              <th class="num">金額</th>
+            </tr>
+          </thead>
+          <tbody id="itemStatsBody"></tbody>
+        </table>
       </div>
 
-      <div class="menu-row">
-        <div class="item-info">
-          <div class="item-top">
-            <span class="item-name">手工魚蓉燒賣</span>
-            <span class="item-price">$80</span>
-          </div>
-        </div>
-        <div class="controls">
-          <button type="button" class="btn-step minus" aria-label="減少">−</button>
-          <div class="qty-box">0</div>
-          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
-        </div>
+      <div class="export-row">
+        <button type="button" class="btn-export" id="exportDayBtn">下載當日 CSV</button>
+        <button type="button" class="btn-export secondary" id="exportAllBtn">下載全部 CSV</button>
       </div>
 
-      <div class="menu-row">
-        <div class="item-info">
-          <div class="item-top">
-            <span class="item-name">咖哩三寶</span>
-            <span class="item-price">$140</span>
-          </div>
-        </div>
-        <div class="controls">
-          <button type="button" class="btn-step minus" aria-label="減少">−</button>
-          <div class="qty-box">0</div>
-          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
-        </div>
+      <div class="section-card">
+        <h2 class="section-title">
+          <span>當日逐單紀錄</span>
+          <span id="logCountTag" style="font-size:13px;color:var(--muted);">0 單</span>
+        </h2>
+        <div class="log-list" id="logList"></div>
       </div>
+    </section>
 
-      <div class="menu-row">
-        <div class="item-info">
-          <div class="item-top">
-            <span class="item-name">咖哩四寶</span>
-            <span class="item-price">$190</span>
-          </div>
-        </div>
-        <div class="controls">
-          <button type="button" class="btn-step minus" aria-label="減少">−</button>
-          <div class="qty-box">0</div>
-          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
-        </div>
-      </div>
-
-      <div class="menu-row">
-        <div class="item-info">
-          <div class="item-top">
-            <span class="item-name">上湯三寶（不辣）</span>
-            <span class="item-price">$140</span>
-          </div>
-        </div>
-        <div class="controls">
-          <button type="button" class="btn-step minus" aria-label="減少">−</button>
-          <div class="qty-box">0</div>
-          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
-        </div>
-      </div>
-
-      <div class="menu-row">
-        <div class="item-info">
-          <div class="item-top">
-            <span class="item-name">紅豆砵仔糕</span>
-            <span class="item-price">$50</span>
-          </div>
-        </div>
-        <div class="controls">
-          <button type="button" class="btn-step minus" aria-label="減少">−</button>
-          <div class="qty-box">0</div>
-          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
-        </div>
-      </div>
-
-      <div class="menu-row">
-        <div class="item-info">
-          <div class="item-top">
-            <span class="item-name">燒賣加購（4粒）</span>
-            <span class="item-price">$80</span>
-          </div>
-        </div>
-        <div class="controls">
-          <button type="button" class="btn-step minus" aria-label="減少">−</button>
-          <div class="qty-box">0</div>
-          <button type="button" class="btn-step plus" aria-label="增加">＋</button>
-        </div>
-      </div>
-    </main>
-
-    <footer class="footer">
-      <button type="button" class="btn-confirm">確認</button>
+    <footer class="footer hidden" id="reportFooter">
+      <button type="button" class="btn-confirm" id="backToOrderBtn">‹ 返回記帳</button>
     </footer>
   </div>
+
+  <div class="toast hidden" id="toast">
+    <span id="toastText">已記帳</span>
+    <button type="button" class="toast-undo" id="toastUndoBtn">復原</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hkmama_checkout_records_v1';
+
+    const MENU_ITEMS = [
+      { id: 'combo_a', name: 'A餐-三寶加燒賣（咖哩或上湯）', price: 190, combo: true },
+      { id: 'combo_b', name: 'B餐-四寶加燒賣、砵仔糕*2', price: 290, combo: true },
+      { id: 'siumai', name: '手工魚蓉燒賣', price: 80, combo: false },
+      { id: 'curry3', name: '咖哩三寶', price: 140, combo: false },
+      { id: 'curry4', name: '咖哩四寶', price: 190, combo: false },
+      { id: 'soup3', name: '上湯三寶（不辣）', price: 140, combo: false },
+      { id: 'putchai', name: '紅豆砵仔糕', price: 50, combo: false },
+      { id: 'siumai_addon', name: '燒賣加購（4粒）', price: 80, combo: false }
+    ];
+
+    const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateLabel(key) {
+      const d = parseDateKey(key);
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${WEEKDAYS[d.getDay()]}）`;
+    }
+
+    function formatMoney(n) {
+      const sign = n < 0 ? '-' : '';
+      return `${sign}$${Math.abs(n).toLocaleString('en-US')}`;
+    }
+
+    function formatNT(n) {
+      const sign = n < 0 ? '-' : '';
+      return `${sign}NT$ ${Math.abs(n).toLocaleString('en-US')}`;
+    }
+
+    // 預設顯示 2026-12-19（若裝置日期為 2026-12-20 則自動顯示 12-20）
+    function getInitialDateKey() {
+      const todayKey = formatDateKey(new Date());
+      if (todayKey === '2026-12-19' || todayKey === '2026-12-20') {
+        return todayKey;
+      }
+      return '2026-12-19';
+    }
+
+    let currentDateKey = getInitialDateKey();
+    let currentPage = 'order'; // 'order' | 'report'
+    let draftQty = {};
+    let lastSavedTx = null;
+    let toastTimer = null;
+
+    function resetDraft() {
+      draftQty = {};
+      MENU_ITEMS.forEach(item => { draftQty[item.id] = 0; });
+    }
+
+    function loadAllRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAllRecords(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getDayRecords(dateKey) {
+      const all = loadAllRecords();
+      return Array.isArray(all[dateKey]) ? all[dateKey] : [];
+    }
+
+    function getDayTotal(dateKey) {
+      return getDayRecords(dateKey).reduce((sum, tx) => sum + (tx.total || 0), 0);
+    }
+
+    function getAllTotal() {
+      const all = loadAllRecords();
+      return Object.values(all).reduce((sum, list) => {
+        if (!Array.isArray(list)) return sum;
+        return sum + list.reduce((s, tx) => s + (tx.total || 0), 0);
+      }, 0);
+    }
+
+    function getDraftTotal() {
+      return MENU_ITEMS.reduce((sum, item) => sum + (draftQty[item.id] || 0) * item.price, 0);
+    }
+
+    function hasDraftEntries() {
+      return MENU_ITEMS.some(item => (draftQty[item.id] || 0) !== 0);
+    }
+
+    function renderHeader() {
+      document.getElementById('dateDisplay').textContent = formatDateLabel(currentDateKey);
+      document.getElementById('dayTotalDisplay').textContent = formatNT(getDayTotal(currentDateKey));
+    }
+
+    function renderOrderPage() {
+      const container = document.getElementById('orderPage');
+      container.innerHTML = '';
+
+      MENU_ITEMS.forEach(item => {
+        const q = draftQty[item.id] || 0;
+        const row = document.createElement('div');
+        row.className = 'menu-row';
+
+        const qtyClass = q > 0 ? 'qty-box positive' : (q < 0 ? 'qty-box negative' : 'qty-box');
+
+        row.innerHTML = `
+          <div class="item-info">
+            <div class="item-top">
+              <span class="item-name${item.combo ? ' combo' : ''}">${item.name}</span>
+              <span class="item-price">$${item.price}</span>
+            </div>
+          </div>
+          <div class="controls">
+            <button type="button" class="btn-step minus" data-id="${item.id}" data-delta="-1" aria-label="減少 ${item.name}">−</button>
+            <div class="${qtyClass}" id="qty-${item.id}">${q}</div>
+            <button type="button" class="btn-step plus" data-id="${item.id}" data-delta="1" aria-label="增加 ${item.name}">＋</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      updateConfirmButton();
+    }
+
+    function updateConfirmButton() {
+      const btn = document.getElementById('confirmBtn');
+      if (!hasDraftEntries()) {
+        btn.textContent = '確認';
+        return;
+      }
+      const total = getDraftTotal();
+      const prefix = total >= 0 ? '+' : '';
+      btn.textContent = `確認 (${prefix}${formatMoney(total)})`;
+    }
+
+    function adjustQty(itemId, delta) {
+      // 允許負數，方便更正之前多加咗嘅數量
+      draftQty[itemId] = (draftQty[itemId] || 0) + delta;
+      const box = document.getElementById(`qty-${itemId}`);
+      if (box) {
+        const q = draftQty[itemId];
+        box.textContent = q;
+        box.className = q > 0 ? 'qty-box positive' : (q < 0 ? 'qty-box negative' : 'qty-box');
+      }
+      updateConfirmButton();
+    }
+
+    function showToast(message, showUndo) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      document.getElementById('toastUndoBtn').classList.toggle('hidden', !showUndo);
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4500);
+    }
+
+    function confirmOrder() {
+      if (!hasDraftEntries()) {
+        showToast('請先加減品項數量', false);
+        return;
+      }
+
+      const items = [];
+      let total = 0;
+      MENU_ITEMS.forEach(item => {
+        const q = draftQty[item.id] || 0;
+        if (q !== 0) {
+          const subtotal = q * item.price;
+          items.push({ id: item.id, name: item.name, price: item.price, qty: q, subtotal });
+          total += subtotal;
+        }
+      });
+
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 8);
+      const tx = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: currentDateKey,
+        time: timeStr,
+        items,
+        total
+      };
+
+      const all = loadAllRecords();
+      if (!Array.isArray(all[currentDateKey])) all[currentDateKey] = [];
+      all[currentDateKey].push(tx);
+      saveAllRecords(all);
+
+      lastSavedTx = { dateKey: currentDateKey, id: tx.id };
+      resetDraft();
+      renderHeader();
+      renderOrderPage();
+
+      const sign = total >= 0 ? '+' : '';
+      showToast(`已記帳 ${sign}${formatMoney(total)}`, true);
+    }
+
+    function undoLastTx() {
+      if (!lastSavedTx) return;
+      const all = loadAllRecords();
+      const list = all[lastSavedTx.dateKey];
+      if (Array.isArray(list)) {
+        const idx = list.findIndex(t => t.id === lastSavedTx.id);
+        if (idx !== -1) {
+          list.splice(idx, 1);
+          saveAllRecords(all);
+        }
+      }
+      lastSavedTx = null;
+      document.getElementById('toast').classList.add('hidden');
+      renderHeader();
+      if (currentPage === 'report') renderReportPage();
+    }
+
+    function renderReportPage() {
+      const records = getDayRecords(currentDateKey);
+      const dayTotal = getDayTotal(currentDateKey);
+      const allTotal = getAllTotal();
+
+      document.getElementById('kpiDayTotal').textContent = formatMoney(dayTotal);
+      document.getElementById('kpiDayOrders').textContent = `${records.length} 單`;
+      document.getElementById('kpiAllTotal').textContent = formatMoney(allTotal);
+      document.getElementById('reportDateTag').textContent = currentDateKey;
+      document.getElementById('logCountTag').textContent = `${records.length} 單`;
+
+      // 各品項累計數量與金額
+      const counts = {};
+      const amounts = {};
+      MENU_ITEMS.forEach(item => {
+        counts[item.id] = 0;
+        amounts[item.id] = 0;
+      });
+
+      records.forEach(tx => {
+        (tx.items || []).forEach(it => {
+          counts[it.id] = (counts[it.id] || 0) + it.qty;
+          amounts[it.id] = (amounts[it.id] || 0) + it.subtotal;
+        });
+      });
+
+      const tbody = document.getElementById('itemStatsBody');
+      tbody.innerHTML = '';
+      MENU_ITEMS.forEach(item => {
+        const q = counts[item.id] || 0;
+        const amt = amounts[item.id] || 0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.name}</td>
+          <td class="num${q < 0 ? ' neg' : ''}">${q}</td>
+          <td class="num${amt < 0 ? ' neg' : ''}">${formatMoney(amt)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 逐單紀錄（最新喺最頂）
+      const logList = document.getElementById('logList');
+      logList.innerHTML = '';
+      if (records.length === 0) {
+        logList.innerHTML = '<div class="empty-tip">當日未有記帳紀錄</div>';
+        return;
+      }
+
+      [...records].reverse().forEach((tx, revIdx) => {
+        const orderNo = records.length - revIdx;
+        const detail = (tx.items || [])
+          .map(it => `${it.name} ${it.qty > 0 ? '+' + it.qty : it.qty}`)
+          .join('、');
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div class="log-main">
+            <div class="log-meta">#${orderNo} · ${tx.time}</div>
+            <div class="log-detail">${detail}</div>
+          </div>
+          <div class="log-right">
+            <div class="log-amount${tx.total < 0 ? ' neg' : ''}">${tx.total >= 0 ? '+' : ''}${formatMoney(tx.total)}</div>
+            <button type="button" class="btn-del" data-tx-id="${tx.id}">刪除</button>
+          </div>
+        `;
+        logList.appendChild(div);
+      });
+    }
+
+    function deleteTx(txId) {
+      if (!confirm('確定要刪除呢一單紀錄？')) return;
+      const all = loadAllRecords();
+      const list = all[currentDateKey];
+      if (!Array.isArray(list)) return;
+      all[currentDateKey] = list.filter(t => t.id !== txId);
+      saveAllRecords(all);
+      renderHeader();
+      renderReportPage();
+    }
+
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+      return s;
+    }
+
+    function downloadCSV(scope) {
+      const all = loadAllRecords();
+      const dateKeys = scope === 'day'
+        ? [currentDateKey]
+        : Object.keys(all).sort();
+
+      const rows = [['日期', '時間', '當日單號', '品項', '單價', '數量', '小計', '該單總額']];
+      let hasData = false;
+
+      dateKeys.forEach(dk => {
+        const list = Array.isArray(all[dk]) ? all[dk] : [];
+        list.forEach((tx, idx) => {
+          (tx.items || []).forEach(it => {
+            hasData = true;
+            rows.push([
+              dk,
+              tx.time,
+              idx + 1,
+              it.name,
+              it.price,
+              it.qty,
+              it.subtotal,
+              tx.total
+            ]);
+          });
+        });
+      });
+
+      if (!hasData) {
+        showToast('暫時未有資料可以匯出', false);
+        return;
+      }
+
+      const csv = '\uFEFF' + rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = scope === 'day'
+        ? `hkmama-sales-${currentDateKey}.csv`
+        : 'hkmama-sales-all.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function switchPage(page) {
+      currentPage = page;
+      const isOrder = page === 'order';
+      document.getElementById('orderPage').classList.toggle('hidden', !isOrder);
+      document.getElementById('orderFooter').classList.toggle('hidden', !isOrder);
+      document.getElementById('reportPage').classList.toggle('hidden', isOrder);
+      document.getElementById('reportFooter').classList.toggle('hidden', isOrder);
+      if (!isOrder) {
+        renderReportPage();
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function shiftDate(deltaDays) {
+      const d = parseDateKey(currentDateKey);
+      d.setDate(d.getDate() + deltaDays);
+      currentDateKey = formatDateKey(d);
+      renderHeader();
+      if (currentPage === 'report') {
+        renderReportPage();
+      }
+    }
+
+    // Event listeners
+    document.getElementById('orderPage').addEventListener('click', e => {
+      const btn = e.target.closest('.btn-step');
+      if (!btn) return;
+      adjustQty(btn.dataset.id, Number(btn.dataset.delta));
+    });
+
+    document.getElementById('confirmBtn').addEventListener('click', confirmOrder);
+    document.getElementById('openReportBtn').addEventListener('click', () => switchPage('report'));
+    document.getElementById('headerSummaryBtn').addEventListener('click', () => {
+      switchPage(currentPage === 'order' ? 'report' : 'order');
+    });
+    document.getElementById('backToOrderBtn').addEventListener('click', () => switchPage('order'));
+    document.getElementById('prevDateBtn').addEventListener('click', () => shiftDate(-1));
+    document.getElementById('nextDateBtn').addEventListener('click', () => shiftDate(1));
+    document.getElementById('toastUndoBtn').addEventListener('click', undoLastTx);
+    document.getElementById('exportDayBtn').addEventListener('click', () => downloadCSV('day'));
+    document.getElementById('exportAllBtn').addEventListener('click', () => downloadCSV('all'));
+    document.getElementById('logList').addEventListener('click', e => {
+      const btn = e.target.closest('.btn-del');
+      if (!btn) return;
+      deleteTx(btn.dataset.txId);
+    });
+
+    // Init
+    resetDraft();
+    renderHeader();
+    renderOrderPage();
+    if (window.location.hash === '#report') {
+      switchPage('report');
+    }
+  </script>
 </body>
 </html>
